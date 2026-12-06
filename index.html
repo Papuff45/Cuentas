@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Cuentas</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%230f9d58'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0f14;--pnl:#141a21;--fg:#e8eef5;--mut:#8b98a6;--acc:#0f9d58;--acc2:#2f81f7;--bad:#f85149;--warn:#d29922;--line:#222c36}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc2)}
+button,input,textarea,select{font:inherit;color:var(--fg);background:#1b232c;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+button{cursor:pointer;user-select:none}
+button:hover{border-color:var(--acc)}
+button.p{background:var(--acc);border-color:var(--acc);color:#04240f;font-weight:700}
+button.d{background:#2a1517;border-color:#5c2328;color:#ff9d96}
+button.g{background:#101820;border-color:var(--line);color:var(--mut)}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 90px}
+header{display:flex;gap:8px;align-items:center;padding:12px 14px;background:var(--pnl);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:15px;margin:0;letter-spacing:.4px}
+header .sp{flex:1}
+.small{font-size:12px;color:var(--mut)}
+.lock{max-width:420px;margin:8vh auto;padding:22px;background:var(--pnl);border:1px solid var(--line);border-radius:14px}
+.lock h2{font-size:17px;margin:0 0 6px}
+.lock input{width:100%;margin:6px 0}
+.lock .row{display:flex;gap:8px;margin-top:12px}
+.lock .row button{flex:1}
+.hidden{display:none!important}
+.card{background:var(--pnl);border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;display:flex;flex-direction:column;gap:8px}
+.card .top{display:flex;align-items:center;gap:9px}
+.card .nm{font-weight:700;flex:1;word-break:break-all}
+.card .pw{font-family:ui-monospace,Consolas,monospace;font-size:13px;letter-spacing:.6px;word-break:break-all;color:#a8e6c0}
+.card .note{font-size:12px;color:var(--mut);white-space:pre-wrap;word-break:break-word}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap}
+.card .acts button{padding:5px 9px;font-size:12px}
+.empty{text-align:center;padding:44px 12px;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.bar input[type=search]{flex:1;min-width:150px}
+.fab{position:fixed;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;background:var(--acc);color:#04240f;font-size:26px;line-height:1;display:grid;place-items:center;border:0;box-shadow:0 8px 24px #0008;z-index:6}
+.mask{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet{background:var(--pnl);border:1px solid var(--line);border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px}
+.sheet h3{margin:0 0 12px;font-size:16px}
+.sheet label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+.sheet input,.sheet textarea{width:100%}
+.sheet .row{display:flex;gap:8px;margin-top:16px}
+.sheet .row button{flex:1}
+.pwrow{display:flex;gap:6px}
+.pwrow input{flex:1}
+.pwrow button{flex:0 0 auto}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#0f9d58;color:#04240f;font-weight:700;padding:8px 14px;border-radius:9px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;font-size:13px}
+#hint.on{opacity:1}
+.strength{height:4px;border-radius:2px;background:#222c36;margin-top:6px;overflow:hidden}
+.strength i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+@media(max-width:520px){header h1{font-size:13px}}
+</style>
+</head>
+<body>
+
+<div id="hint"></div>
+
+<!-- ================= BLOQUEO ================= -->
+<div id="lock" class="wrap">
+  <div class="lock">
+    <h2 id="lockT">Crear bóveda</h2>
+    <p class="small" id="lockD">Elige una contraseña maestra. Todo se cifra con AES-256 en este dispositivo.</p>
+    <input id="p1" type="password" placeholder="Contraseña maestra" autocomplete="new-password">
+    <div class="strength"><i id="st"></i></div>
+    <input id="p2" type="password" placeholder="Repetir contraseña" autocomplete="new-password" class="hidden">
+    <div class="row">
+      <button class="p" id="lockGo">Crear</button>
+      <button class="g" id="lockPlain">Sin contraseña</button>
+    </div>
+    <p class="small" id="lockMsg" style="margin-top:10px;color:var(--bad)"></p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header>
+    <h1>Cuentas</h1>
+    <span class="small" id="count"></span>
+    <span class="sp"></span>
+    <button class="g" id="bSync">Sync</button>
+    <button class="g" id="bCfg">Ajustes</button>
+    <button class="g" id="bLock">Bloquear</button>
+  </header>
+  <div class="wrap">
+    <div class="bar">
+      <input id="q" type="search" placeholder="Buscar usuario o nota…">
+      <button class="g" id="bSort">Recientes</button>
+    </div>
+    <div id="list"></div>
+  </div>
+  <button class="fab" id="bAdd">+</button>
+</div>
+
+<!-- ================= FORM ================= -->
+<div id="mask" class="mask hidden">
+  <div class="sheet">
+    <h3 id="fTitle">Nueva cuenta</h3>
+    <label>Usuario de Roblox</label>
+    <input id="fUser" placeholder="Nombre de usuario" autocomplete="off" spellcheck="false">
+    <label>Contraseña</label>
+    <div class="pwrow">
+      <input id="fPass" placeholder="Contraseña" autocomplete="off" spellcheck="false">
+      <button class="g" id="fGen" title="Generar">Gen</button>
+    </div>
+    <label>Nota (correo, PIN, 2FA, etc.)</label>
+    <textarea id="fNote" rows="3" placeholder="Opcional"></textarea>
+    <div class="row">
+      <button class="p" id="fSave">Guardar</button>
+      <button class="g" id="fCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= AJUSTES ================= -->
+<div id="cfg" class="mask hidden">
+  <div class="sheet">
+    <h3>Ajustes</h3>
+    <p class="small">El cifrado usa AES-GCM 256 con PBKDF2 (250 000 vueltas). Sin la contraseña maestra los datos no se pueden leer, ni aquí ni en un Gist.</p>
+    <label>Token de GitHub (para sincronizar por Gist privado)</label>
+    <input id="cTok" type="password" placeholder="ghp_… (solo scope gist)" autocomplete="off">
+    <label>ID del Gist</label>
+    <input id="cGist" placeholder="se crea solo al subir la primera vez" autocomplete="off">
+    <div class="row">
+      <button class="g" id="cPush">Subir</button>
+      <button class="g" id="cPull">Bajar</button>
+    </div>
+    <label style="margin-top:18px">Copia de seguridad</label>
+    <div class="row">
+      <button class="g" id="cExport">Exportar archivo</button>
+      <button class="g" id="cImport">Importar archivo</button>
+    </div>
+    <input id="cFile" type="file" accept="application/json,.json" class="hidden">
+    <label style="margin-top:18px">Zona de riesgo</label>
+    <div class="row">
+      <button class="d" id="cWipe">Borrar todo</button>
+      <button class="g" id="cClose">Cerrar</button>
+    </div>
+    <p class="small" id="cMsg" style="margin-top:12px"></p>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const LS = {
+  vault: 'ct_vault_v1',
+  plain: 'ct_plain_v1',
+  tok: 'ct_tok_v1',
+  gist: 'ct_gist_v1',
+  idle: 'ct_idle_v1'
+};
+const B64 = {
+  enc: b => btoa(String.fromCharCode.apply(null, new Uint8Array(b))),
+  dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
+};
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+let key = null;          // CryptoKey cuando la bóveda está abierta
+let data = { accounts: [] };
+let editId = null;
+let sortNew = true;
+let idleTimer = null;
+const IDLE_MS = 5 * 60 * 1000;
+
+/* ---------- utilidades ---------- */
+function hint(msg){
+  const h = $('#hint'); h.textContent = msg; h.classList.add('on');
+  clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove('on'), 1400);
+}
+function rnd(n){
+  const a = new Uint8Array(n); crypto.getRandomValues(a); return a;
+}
+function genPass(len){
+  const set = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*-_';
+  const out = [];
+  for (let i = 0; i < (len || 18); i++) out.push(set[rnd(1)[0] % set.length]);
+  return out.join('');
+}
+function score(p){
+  let s = 0;
+  if (p.length >= 8) s++;
+  if (p.length >= 14) s++;
+  if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++;
+  if (/[0-9]/.test(p)) s++;
+  if (/[^A-Za-z0-9]/.test(p)) s++;
+  return Math.min(s, 5);
+}
+async function derive(pass, salt){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+async function seal(obj, pass, saltB64){
+  const salt = saltB64 ? B64.dec(saltB64) : rnd(16);
+  const k = pass ? await derive(pass, salt) : null;
+  if (!pass) return { v: 0, plain: obj };
+  const iv = rnd(12);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(obj)));
+  return { v: 1, salt: B64.enc(salt), iv: B64.enc(iv), ct: B64.enc(ct) };
+}
+async function open(blob, pass){
+  if (blob.v === 0) return blob.plain;
+  const k = await derive(pass, B64.dec(blob.salt));
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: B64.dec(blob.iv) }, k, B64.dec(blob.ct));
+  return JSON.parse(dec.decode(pt));
+}
+
+/* ---------- persistencia ---------- */
+function saveLocal(blob){
+  try { localStorage.setItem(key ? LS.vault : LS.plain, JSON.stringify(blob)); } catch (e) { hint('No se pudo guardar'); }
+}
+async function persist(){
+  if (key) {
+    const salt = JSON.parse(localStorage.getItem(LS.vault) || '{}').salt;
+    saveLocal(await seal(data, $('#p1').value || null, salt));
+  } else {
+    saveLocal({ v: 0, plain: data });
+  }
+}
+async function persistWith(pass, saltB64){
+  const blob = await seal(data, pass, saltB64);
+  try { localStorage.setItem(LS.vault, JSON.stringify(blob)); } catch (e) { hint('No se pudo guardar'); }
+}
+
+/* ---------- render ---------- */
+function render(){
+  const q = $('#q').value.trim().toLowerCase();
+  let rows = data.accounts.slice();
+  if (q) rows = rows.filter(a => (a.user + ' ' + (a.note || '')).toLowerCase().includes(q));
+  rows.sort((a, b) => sortNew ? (b.upd || 0) - (a.upd || 0) : a.user.localeCompare(b.user));
+  $('#count').textContent = data.accounts.length ? data.accounts.length + ' guardada(s)' : '';
+  const list = $('#list');
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty">' + (data.accounts.length ? 'Sin resultados.' : 'Aún no hay cuentas. Pulsa + para añadir.') + '</div>';
+    return;
+  }
+  list.innerHTML = '';
+  rows.forEach(a => {
+    const c = document.createElement('div'); c.className = 'card';
+    const top = document.createElement('div'); top.className = 'top';
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = a.user;
+    top.append(nm);
+    const pw = document.createElement('div'); pw.className = 'pw'; pw.textContent = '•'.repeat(Math.min(a.pass.length, 22));
+    const acts = document.createElement('div'); acts.className = 'acts';
+
+    const bShow = document.createElement('button'); bShow.className = 'g'; bShow.textContent = 'Ver';
+    bShow.onclick = () => { pw.textContent = pw.dataset.on ? '•'.repeat(Math.min(a.pass.length, 22)) : a.pass; pw.dataset.on = pw.dataset.on ? '' : '1'; bShow.textContent = pw.dataset.on ? 'Ocultar' : 'Ver'; };
+    const bCopyP = document.createElement('button'); bCopyP.className = 'g'; bCopyP.textContent = 'Copiar clave';
+    bCopyP.onclick = () => navigator.clipboard.writeText(a.pass).then(() => hint('Contraseña copiada'), () => hint('Error'));
+    const bCopyU = document.createElement('button'); bCopyU.className = 'g'; bCopyU.textContent = 'Copiar usuario';
+    bCopyU.onclick = () => navigator.clipboard.writeText(a.user).then(() => hint('Usuario copiado'), () => hint('Error'));
+    const bEdit = document.createElement('button'); bEdit.className = 'g'; bEdit.textContent = 'Editar';
+    bEdit.onclick = () => openForm(a.id);
+    const bDel = document.createElement('button'); bDel.className = 'd'; bDel.textContent = 'Borrar';
+    bDel.onclick = () => { if (confirm('¿Borrar "' + a.user + '"?')) { data.accounts = data.accounts.filter(x => x.id !== a.id); persist(); render(); } };
+    acts.append(bShow, bCopyP, bCopyU, bEdit, bDel);
+
+    c.append(top, pw);
+    if (a.note) { const n = document.createElement('div'); n.className = 'note'; n.textContent = a.note; c.append(n); }
+    c.append(acts);
+    list.appendChild(c);
+  });
+}
+
+/* ---------- formulario ---------- */
+function openForm(id){
+  editId = id || null;
+  const a = id ? data.accounts.find(x => x.id === id) : null;
+  $('#fTitle').textContent = a ? 'Editar cuenta' : 'Nueva cuenta';
+  $('#fUser').value = a ? a.user : '';
+  $('#fPass').value = a ? a.pass : '';
+  $('#fNote').value = a ? (a.note || '') : '';
+  $('#mask').classList.remove('hidden');
+  setTimeout(() => $('#fUser').focus(), 60);
+}
+function closeForm(){ $('#mask').classList.add('hidden'); editId = null; }
+function saveForm(){
+  const user = $('#fUser').value.trim();
+  const pass = $('#fPass').value;
+  if (!user) { hint('Falta el usuario'); return; }
+  if (!pass) { hint('Falta la contraseña'); return; }
+  const now = Date.now();
+  if (editId) {
+    const a = data.accounts.find(x => x.id === editId);
+    Object.assign(a, { user, pass, note: $('#fNote').value.trim(), upd: now });
+  } else {
+    data.accounts.push({ id: crypto.randomUUID(), user, pass, note: $('#fNote').value.trim(), cre: now, upd: now });
+  }
+  persist(); render(); closeForm(); hint('Guardado');
+}
+
+/* ---------- bloqueo ---------- */
+function showLock(mode){
+  $('#lock').classList.remove('hidden');
+  $('#app').classList.add('hidden');
+  const create = mode === 'create';
+  $('#lockT').textContent = create ? 'Crear bóveda' : 'Desbloquear';
+  $('#lockD').textContent = create
+    ? 'Elige una contraseña maestra. Todo se cifra con AES-256 en este dispositivo.'
+    : 'Introduce tu contraseña maestra.';
+  $('#p2').classList.toggle('hidden', !create);
+  $('#lockGo').textContent = create ? 'Crear' : 'Entrar';
+  $('#lockPlain').classList.toggle('hidden', !create);
+  $('#lockMsg').textContent = '';
+  $('#p1').value = ''; $('#p2').value = ''; $('#st').style.width = '0';
+  $('#p1').focus();
+}
+async function unlock(){
+  const p = $('#p1').value;
+  if (!p) { $('#lockMsg').textContent = 'Escribe la contraseña.'; return; }
+  try {
+    const blob = JSON.parse(localStorage.getItem(LS.vault));
+    data = await open(blob, p);
+    key = await derive(p, B64.dec(blob.salt));
+    startApp();
+  } catch (e) {
+    $('#lockMsg').textContent = 'Contraseña incorrecta.';
+  }
+}
+async function createVault(){
+  const p = $('#p1').value, p2 = $('#p2').value;
+  if (p.length < 6) { $('#lockMsg').textContent = 'Mínimo 6 caracteres.'; return; }
+  if (p !== p2) { $('#lockMsg').textContent = 'No coinciden.'; return; }
+  key = await derive(p, rnd(16));
+  data = { accounts: [] };
+  await persist();
+  startApp();
+  hint('Bóveda creada');
+}
+function startApp(){
+  $('#lock').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  render(); resetIdle();
+}
+function lockNow(){
+  key = null; data = { accounts: [] };
+  clearTimeout(idleTimer);
+  showLock(localStorage.getItem(LS.vault) ? 'unlock' : 'create');
+}
+function resetIdle(){
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(lockNow, IDLE_MS);
+}
+['click', 'keydown', 'input', 'scroll'].forEach(ev => document.addEventListener(ev, () => {
+  if (!$('#app').classList.contains('hidden')) resetIdle();
+}, { passive: true }));
+
+/* ---------- sincronización por Gist ---------- */
+async function gh(method, path, body){
+  const tok = $('#cTok').value.trim() || localStorage.getItem(LS.tok) || '';
+  if (!tok) throw new Error('Falta el token');
+  const r = await fetch('https://api.github.com' + path, {
+    method,
+    headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  return r.json();
+}
+async function push(){
+  try {
+    const blob = JSON.stringify(JSON.parse(localStorage.getItem(LS.vault) || localStorage.getItem(LS.plain)));
+    const body = { description: 'Boveda de cuentas (cifrada)', public: false, files: { 'vault.json': { content: blob } } };
+    const id = $('#cGist').value.trim() || localStorage.getItem(LS.gist);
+    let res;
+    if (id) res = await gh('PATCH', '/gists/' + id, body);
+    else res = await gh('POST', '/gists', body);
+    localStorage.setItem(LS.gist, res.id);
+    $('#cGist').value = res.id;
+    $('#cMsg').textContent = 'Subido correctamente.';
+  } catch (e) { $('#cMsg').textContent = 'Error al subir: ' + e.message; }
+}
+async function pull(){
+  try {
+    const id = $('#cGist').value.trim() || localStorage.getItem(LS.gist);
+    if (!id) throw new Error('Sin Gist configurado');
+    const g = await gh('GET', '/gists/' + id);
+    const raw = g.files['vault.json'].content;
+    const blob = JSON.parse(raw);
+    if (blob.v === 1) {
+      const p = prompt('Contraseña maestra de la bóveda remota:');
+      if (!p) return;
+      data = await open(blob, p);
+      localStorage.setItem(LS.vault, raw);
+      key = await derive(p, B64.dec(blob.salt));
+    } else {
+      data = blob.plain;
+      localStorage.setItem(LS.plain, raw);
+      key = null;
+    }
+    startApp(); render();
+    $('#cMsg').textContent = 'Bajado correctamente.';
+  } catch (e) { $('#cMsg').textContent = 'Error al bajar: ' + e.message; }
+}
+
+/* ---------- exportar / importar ---------- */
+async function doExport(){
+  const raw = localStorage.getItem(LS.vault) || localStorage.getItem(LS.plain);
+  const blob = new Blob([raw], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cuentas-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function doImport(file){
+  const fr = new FileReader();
+  fr.onload = async () => {
+    try {
+      const blob = JSON.parse(fr.result);
+      let obj;
+      if (blob.v === 1) {
+        const p = prompt('Contraseña maestra del archivo:');
+        if (!p) return;
+        obj = await open(blob, p);
+        localStorage.setItem(LS.vault, fr.result);
+        key = await derive(p, B64.dec(blob.salt));
+      } else {
+        obj = blob.plain || blob;
+        localStorage.setItem(LS.plain, JSON.stringify({ v: 0, plain: obj }));
+        key = null;
+      }
+      data = { accounts: obj.accounts || [] };
+      startApp(); render();
+      $('#cMsg').textContent = 'Importadas ' + data.accounts.length + ' cuentas.';
+    } catch (e) { $('#cMsg').textContent = 'Archivo no válido o contraseña incorrecta.'; }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- eventos ---------- */
+$('#lockGo').onclick = () => localStorage.getItem(LS.vault) ? unlock() : createVault();
+$('#lockPlain').onclick = () => { data = { accounts: [] }; key = null; startApp(); hint('Modo sin contraseña'); };
+$('#p1').oninput = () => {
+  const s = score($('#p1').value), st = $('#st');
+  st.style.width = (s / 5 * 100) + '%';
+  st.style.background = s <= 1 ? 'var(--bad)' : s <= 3 ? 'var(--warn)' : 'var(--acc)';
+};
+$('#p2').onkeydown = e => { if (e.key === 'Enter') $('#lockGo').click(); };
+$('#p1').onkeydown = e => { if (e.key === 'Enter' && !$('#p2').classList.contains('hidden')) $('#p2').focus(); else if (e.key === 'Enter') $('#lockGo').click(); };
+
+$('#bAdd').onclick = () => openForm(null);
+$('#fCancel').onclick = closeForm;
+$('#fSave').onclick = saveForm;
+$('#fGen').onclick = () => { $('#fPass').value = genPass(18); hint('Generada'); };
+$('#q').oninput = render;
+$('#bSort').onclick = () => { sortNew = !sortNew; $('#bSort').textContent = sortNew ? 'Recientes' : 'A-Z'; render(); };
+$('#bLock').onclick = lockNow;
+
+$('#bCfg').onclick = () => { $('#cfg').classList.remove('hidden'); $('#cTok').value = localStorage.getItem(LS.tok) || ''; $('#cGist').value = localStorage.getItem(LS.gist) || ''; };
+$('#cClose').onclick = () => { localStorage.setItem(LS.tok, $('#cTok').value.trim()); $('#cfg').classList.add('hidden'); };
+$('#bSync').onclick = () => { $('#bCfg').click(); };
+$('#cPush').onclick = push;
+$('#cPull').onclick = pull;
+$('#cExport').onclick = doExport;
+$('#cImport').onclick = () => $('#cFile').click();
+$('#cFile').onchange = e => { if (e.target.files[0]) doImport(e.target.files[0]); e.target.value = ''; };
+$('#cWipe').onclick = () => {
+  if (!confirm('Se borrarán todas las cuentas de este dispositivo. ¿Seguir?')) return;
+  localStorage.removeItem(LS.vault); localStorage.removeItem(LS.plain);
+  lockNow();
+};
+$('#mask').onclick = e => { if (e.target.id === 'mask') closeForm(); };
+$('#cfg').onclick = e => { if (e.target.id === 'cfg') $('#cClose').click(); };
+
+/* ---------- arranque ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+showLock(localStorage.getItem(LS.vault) ? 'unlock' : 'create');
+</script>
+</body>
+</html>
